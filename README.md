@@ -97,23 +97,12 @@ npm run build
 
 ## Deploying to Vercel
 
-This project includes a ready-to-use `vercel.json` for hosting the React + Vite frontend on Vercel (`dist/` output + SPA route rewrites).
+This project includes `vercel.json` and a Vercel Serverless API handler (`api/index.ts`) so both the Vite frontend and `/api/*` Express endpoints deploy together out of the box on Vercel:
 
-> **Important Architecture Note:** Because the Express backend (`server.ts`) uses a persistent SQLite database (`data/diagnostics.db`) and local upload storage, host the Express API on a persistent Node service (such as **Render**, **Railway**, or **Google Cloud Run**) and connect the Vercel frontend to it.
-
-### Step 1: Deploy the Backend API (Render / Railway / Cloud Run)
 1. Push this repository to GitHub.
-2. Create a Node Web Service pointing to your repository:
-   - **Build Command:** `npm install && npm run build`
-   - **Start Command:** `npm start`
-3. Set backend environment variables:
-   - `JWT_SECRET` (strong random string)
-   - `CORS_ORIGIN` = `https://your-app.vercel.app` (your Vercel domain)
-   - Optional: `ADMIN_PASSCODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CLOUDINARY_*`
-
-### Step 2: Deploy the Frontend to Vercel
-1. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository (or run `npx vercel --prod` locally after `npx vercel login`).
-2. Vercel automatically detects `vercel.json` (`Framework: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
-3. Add the Environment Variable in Vercel Project Settings:
-   - `VITE_API_BASE_URL` = `https://your-backend-service-url` (no trailing slash)
+2. Import the repository at [vercel.com/new](https://vercel.com/new). Vercel automatically reads `vercel.json` (`Build Command: npm run build`, `Output Directory: dist`, `/api/*` -> `api/index.ts`).
+3. Set `JWT_SECRET` in Vercel Environment Variables (plus optional `ADMIN_PASSCODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CLOUDINARY_*`, `MONGODB_URI`).
 4. Click **Deploy**.
+
+> **Note on Persistence:** On Vercel Serverless Functions, SQLite writes to `/tmp` (ephemeral across cold starts). For long-term persistent database and file storage in production, either configure `MONGODB_URI` / `CLOUDINARY_*`, or host the Express server on a persistent Node service (such as Render or Railway) and set `VITE_API_BASE_URL` on Vercel to point to that backend URL.
+

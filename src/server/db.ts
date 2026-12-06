@@ -4,8 +4,10 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-export const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads', 'reports');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BASE_WRITABLE_DIR = IS_VERCEL ? '/tmp/healthcheck-labs' : process.cwd();
+const DATA_DIR = path.resolve(BASE_WRITABLE_DIR, 'data');
+export const UPLOADS_DIR = path.resolve(BASE_WRITABLE_DIR, 'uploads', 'reports');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
@@ -16,6 +18,8 @@ const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
+let databaseInitialized = false;
+
 function ensureColumn(table: string, column: string, definition: string) {
   const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
   if (!cols.some((c) => c.name === column)) {
@@ -24,6 +28,8 @@ function ensureColumn(table: string, column: string, definition: string) {
 }
 
 export function initDatabase() {
+  if (databaseInitialized) return;
+  databaseInitialized = true;
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -405,16 +405,23 @@ export function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadPortalStatus = () => {
+    setStatusLoading(true);
+    setError('');
     apiRequest<{ claimed: boolean; envConfigured: boolean }>('/api/auth/admin/status')
       .then((res) => {
         setClaimed(res.claimed);
         setEnvConfigured(res.envConfigured);
       })
-      .catch(() => {
-        setError('Unable to verify lab portal status. Please try again.');
+      .catch((err) => {
+        const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+        setError(`Unable to verify lab portal status${detail}. Please try again.`);
       })
       .finally(() => setStatusLoading(false));
+  };
+
+  useEffect(() => {
+    loadPortalStatus();
   }, []);
 
   const isFirstRunClaim = !claimed && !envConfigured;
@@ -516,8 +523,17 @@ export function AdminLoginPage() {
         )}
 
         {error && (
-          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-800">
-            {error}
+          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-800 flex items-center justify-between gap-2">
+            <span>{error}</span>
+            {error.includes('Unable to verify lab portal status') && (
+              <button
+                type="button"
+                onClick={loadPortalStatus}
+                className="shrink-0 px-2.5 py-1 rounded bg-white border border-red-200 text-red-800 font-semibold hover:bg-red-100 transition-colors"
+              >
+                Retry
+              </button>
+            )}
           </div>
         )}
 
@@ -551,7 +567,7 @@ export function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={isFirstRunClaim ? 'admin@yourlab.com' : 'admin@... or rajeshwar.rao@healthcheck.com'}
+                placeholder={isFirstRunClaim ? 'admin@yourlab.com' : 'admin@... or rajesh.rao@healthcheck.com'}
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#263238]"
               />
             </div>
