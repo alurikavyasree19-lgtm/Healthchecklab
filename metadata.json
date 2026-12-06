@@ -1,0 +1,6 @@
+{
+  "name": "VitaSure Labs",
+  "description": "Diagnostic blood testing, health packages, home sample collection, Razorpay test payments, and online PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

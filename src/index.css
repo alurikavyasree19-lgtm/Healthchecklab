@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: #0F172A;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes btn-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 4px 12px -2px rgba(229, 57, 53, 0.28);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.015);
+    box-shadow: 0 8px 20px -3px rgba(229, 57, 53, 0.42);
+  }
+}
+
+.btn-elevated {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.btn-elevated::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-elevated:hover:not(:disabled) {
+  transform: translateY(-1.5px) scale(1.015);
+  box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.24);
+}
+
+.btn-elevated:hover:not(:disabled)::after {
+  transform: translateX(130%);
+}
+
+.btn-elevated:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-fluctuate {
+  animation: btn-breathe 3.2s ease-in-out infinite;
+}
+
+.btn-fluctuate:hover:not(:disabled) {
+  animation: none;
+}
+
+.btn-outline-elevated {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, background-color 150ms ease;
+}
+
+.btn-outline-elevated:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.12);
+}
+
+.btn-outline-elevated:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
